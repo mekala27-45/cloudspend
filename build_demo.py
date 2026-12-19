@@ -6,6 +6,7 @@ import csv
 import json
 from pathlib import Path
 
+from cloudspend_close.budget import exposure
 from cloudspend_close.pipeline import CloseLedger
 
 ROOT = Path(__file__).resolve().parent
@@ -34,12 +35,47 @@ def render():
     return {"start": start, "frames": frames, "observations": rows}
 
 
+def _web_values(value):
+    """Send micro-USD as decimal strings so the browser can use BigInt."""
+    if isinstance(value, dict):
+        return {k: str(v) if k.endswith("_micro_usd") and v is not None else _web_values(v)
+                for k, v in value.items()}
+    if isinstance(value, list):
+        return [_web_values(item) for item in value]
+    return value
+
+
+def budget_frames():
+    with closing(CloseLedger()) as ledger:
+        ledger.ingest_csv(SAMPLE)
+        ledger.ingest_csv(RECOVERY)
+        result = {}
+        for scenario, day in (("dispute", 10), ("resolved", 12), ("stress", 10)):
+            if scenario == "stress":
+                ledger.ingest_csv(ROOT / "data" / "extra_disputes.csv")
+            current = ledger.snapshot(f"2026-12-{day}T12:00:00Z", billing_month=MONTH)
+            teams = {r["team"] for r in current["lines"].values()}
+            teams.update(r["team"] for issue in current["quarantined"].values()
+                         for r in issue["variants"] if r["billing_month"] == MONTH)
+            result[scenario] = [exposure(current, team) for team in [None, *sorted(teams)]]
+        return _web_values(result)
+
+
+def budget_page():
+    template = (ROOT / "templates" / "budget.html").read_text(encoding="utf-8")
+    data = json.dumps(budget_frames(), sort_keys=True, separators=(",", ":"))
+    if template.count("BUDGET_DATA") != 1:
+        raise ValueError("Expected one budget template marker")
+    return template.replace("BUDGET_DATA", data.replace("<", "\\u003c"))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     payload = json.dumps(render(), ensure_ascii=True, separators=(",", ":"), sort_keys=True)
     files = {
+        "budget.html": budget_page(),
         "snapshots.js": "const ledger = " + payload + ";\n",
         "example.csv": SAMPLE.read_text(encoding="utf-8").rstrip() + "\n"
                        + RECOVERY.read_text(encoding="utf-8").split("\n", 1)[1],

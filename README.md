@@ -23,6 +23,14 @@ November closed at **$2,160.25**. A week later, one version of the bill suggeste
 
 The corrected bill is **$2,279.625**. Amounts keep up to six decimal places so rounding each row cannot distort a comparison.
 
+## Would a disputed charge put us over budget?
+
+Open the [offline budget check](docs/budget.html) locally. With a $2,280 cap, the two December 10 versions give totals of **$2,271.375** and **$2,286.375**. One is within budget and the other exceeds it. The official bill stays open. On December 12 the corrected total is **$0.375 under** the same cap.
+
+Select **Four disputes** to add [three separate examples](data/extra_disputes.csv) to the December 10 snapshot. At a $2,360 cap, moving the storage charge to December limits the November total to $2,326.375. Keeping storage in November and using the smaller credit puts the minimum at $2,411.375. Try both outcomes, clear the choices, then switch to ML to see why a $60 ownership change affects only team budgets.
+
+The ledger never picks a winner for a disputed line. A scenario takes exactly one visible version per line. A version assigned to another month or team contributes zero to the selected scope. Credits retain their signs. The bounds describe the lowest and highest attainable totals. Some values between them may be impossible, and a future revision can fall outside the range.
+
 ## Run the ledger
 
 Python 3.12 or newer. The pipeline uses the standard library and SQLite.
@@ -34,6 +42,19 @@ python -m cloudspend_close.cli diff --db close.db --billing-month 2026-11 --from
 ```
 
 Change the last cutoff to `2026-12-10T12:00:00Z` to reproduce the dispute. The later correction is already in the database, but the earlier snapshot cannot see it.
+
+### Check a cap from the terminal
+
+```sh
+python -m cloudspend_close.cli budget --db close.db --billing-month 2026-11 --as-of 2026-12-10T12:00:00Z --cap 2280
+python -m cloudspend_close.cli budget --db close.db --billing-month 2026-11 --as-of 2026-12-10T12:00:00Z --cap 240 --team ml
+```
+
+The result is `within` when the maximum is at or below the cap, `over` when the minimum exceeds it, and `depends` otherwise. Each outcome includes one smallest set of sufficient choices when possible. A count of zero means the outcome already holds. A null example means it cannot happen. Each choice uses a zero-based index into that line's options. The official month bill is a separate field and remains null while any dispute is open.
+
+For independent lines, fixing a version can raise the guaranteed minimum or lower the guaranteed maximum by at most that line's spread. Choosing the high or low version achieves that bound. Sorting by decreasing spread therefore gives the strongest guarantee for each number of choices. The first sufficient prefix is minimal. Equal spreads use line ID order for reproducibility. Other equally short examples can exist.
+
+The [calculation](cloudspend_close/budget.py) scans the versions once and sorts the disputed lines. It assumes independent choices. If one adjustment constrains another, these examples may be infeasible. Team ranges must be read separately because the same charge can move between teams.
 
 ## How the numbers hold together
 
@@ -49,7 +70,7 @@ python -m unittest discover -s tests -v
 python build_demo.py --check
 ```
 
-The tests compare a shuffled 1,100-row import against a separate in-memory calculation at 12 cutoffs. They also cover conflicting records in every order, missing fields, duplicates, month changes and corrections. CI checks every demo date and both breakdowns in Chrome at 390 and 1,440 pixels.
+The tests compare a shuffled 1,100-row import against a separate in-memory calculation at 12 cutoffs. They also cover conflicting records in every order, missing fields, duplicates, month changes and corrections. An independent search checks the budget examples against all completions of small cases. CI checks the original breakdowns and all 81 partial assignments of the four disputed lines in Chrome at 390 and 1,440 pixels.
 
 ## Data and limits
 

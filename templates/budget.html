@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudSpend | Budget check</title>
+<style>
+:root{--ink:#142f2b;--muted:#506860;--line:#d6e0d9;--pine:#103e36;--lime:#c2f69b;--accent:#e9f3e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.row,.actions,.railKey{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.bar{padding:16px 0}
+.brand{font-size:21px;font-weight:710;letter-spacing:-1px;gap:9px}
+small,label,.eyebrow{display:block;font:650 11px/1.45 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header small,p,footer,summary,.eyebrow,label{color:var(--muted)}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,3.6vw,46px);letter-spacing:-.052em;line-height:1.12;font-weight:660;margin:7px 0 9px}
+h2{font-size:22px;line-height:1.18;letter-spacing:-.035em}
+h3{font-size:17px;letter-spacing:-.018em}
+.intro{padding:31px 0 21px}
+.controls{display:grid;gap:14px;grid-template-columns:1.4fr 1fr 1fr auto;align-items:end;margin-bottom:18px}
+.controls>div,.grid>*,.option>*,.stats>*{min-width:0}
+button,select,input{font:inherit;color:var(--ink);border:1px solid #b5c6bf;border-radius:9px;padding:10px 12px;min-height:43px;background:white}
+select,input{width:100%;margin-top:6px}
+button,select,summary{cursor:pointer}
+button{font-size:14px;font-weight:600}
+button:hover:not(:disabled){background:var(--accent)}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid #bb712d;outline-offset:3px}
+input[aria-invalid=true]{border-color:#ae411b}
+#invalid{color:#9d3812;margin-bottom:15px}
+.summary{padding:clamp(18px,3vw,30px);border-radius:18px;background:var(--pine);color:white;display:grid;grid-template-columns:1fr 1.16fr;gap:32px;align-items:center}
+.summary h2{font-size:clamp(28px,3vw,37px);letter-spacing:-.04em;margin:12px 0 8px}
+.summary p,.summary small{color:#c6ded3}
+.summary #outcome{background:var(--lime);color:var(--pine);display:inline-block;padding:4px 10px;border-radius:6px}
+#outcome[data-state=depends]{background:#ffe3a7;color:#623b06}
+#outcome[data-state=over]{background:#ffc9b5;color:#702800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.stats>div:last-child{text-align:right}
+.stats strong{display:block;font-size:clamp(18px,2.1vw,28px);letter-spacing:-.04em;overflow-wrap:anywhere;margin-top:3px}
+#track{height:10px;background:#487063;margin:20px 0 14px;position:relative;border-radius:6px}
+#range{background:var(--lime);position:absolute;top:0;height:100%;border-radius:8px;min-width:4px}
+#marker{position:absolute;top:-7px;width:3px;height:24px;background:#ffd591;box-shadow:0 0 0 2px var(--pine)}
+.railKey{font-size:13px;color:#d7e8de}
+.railKey span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--lime)}
+.railKey span+span:before{background:#ffd591;width:3px;height:12px}
+#context{margin:12px 3px 22px;overflow-wrap:anywhere;font-size:14px}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:17px;align-items:start}
+.card{padding:clamp(17px,2.4vw,25px);border-radius:15px;border:1px solid var(--line);background:white}
+.card>p,details p{margin-top:9px;font-size:14px}
+.option,.path{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}
+.option label{font-size:12px;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.option p{font-size:13px;margin-top:6px}
+.option select{font-size:14px}
+.path p,.path li{font-size:14px;margin:6px 0;overflow-wrap:anywhere}
+.path ul{padding-left:19px;margin:8px 0 14px}
+.path button{color:var(--pine);background:#f1f7ee;border-color:#c9d9c3;min-height:38px;padding:7px 11px}
+.actions{justify-content:flex-start;margin-top:16px}
+#clear{background:transparent;border:0;text-decoration:underline;padding:2px 0;min-height:32px}
+#clear:disabled{display:none}
+details{margin:22px 0}
+summary{font-weight:650}
+footer{border-top:1px solid var(--line);font-size:13px;padding:14px 0 28px}
+@media(max-width:840px){
+ .controls{grid-template-columns:1fr 1fr}
+ .grid,.summary{grid-template-columns:minmax(0,1fr)}
+ .summary{gap:25px}
+ .controls>div:first-child{grid-column:1/-1}
+ .controls>button{grid-column:1/-1;min-height:36px;padding:6px}
+ .intro{padding-top:22px}
+}
+@media(max-width:510px){
+ .bar{padding:13px 0}.brand{font-size:18px}
+ .controls{gap:10px}
+ select,input{font-size:16px;padding:8px}
+ .stats{gap:6px}
+ .stats strong{font-size:18px}
+ .summary{padding:16px}
+ .summary h2{font-size:26px}
+ .railKey{gap:6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#143d35"/><path stroke="#b1f291" stroke-width="3" d="M7 22h7m-7-6h12M7 10h18"/><path d="M19 22l2 2 5-6" stroke="white" fill="none" stroke-width="2"/></svg>CloudSpend</div><small>Budget check</small></div></header>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow">November 2026 &nbsp; / &nbsp; Synthetic cloud bill</div>
+<h1>Could this bill go over budget?</h1>
+<p>Compare the versions on file. Try a different cap or choose which charges to include in a scenario.</p>
+</div>
+<noscript>Enable JavaScript to compare the recorded scenarios.</noscript>
+<div class="controls">
+<div><label for="scenario">Example</label><select id="scenario">
+<option value="dispute">Dec 10 · Original dispute</option>
+<option value="resolved">Dec 12 · After correction</option>
+<option value="stress">Dec 10 · Four disputes</option>
+</select></div>
+<div><label for="team">Scope</label><select id="team"></select></div>
+<div><label for="cap">Budget · USD</label><input id="cap" value="2280" inputmode="decimal" autocomplete="off" aria-describedby="invalid"></div>
+<button id="reset">Reset example</button>
+</div>
+<p id="invalid" role="alert" hidden>Enter a nonnegative USD amount with up to six decimals, without commas or currency symbols.</p>
+<div id="result">
+<section class="summary" aria-live="polite">
+<div><small id="outcome"></small><h2 id="title"></h2><p id="detail"></p></div>
+<div>
+<div class="stats"><div><small>Lowest total</small><strong id="min"></strong></div><div><small>Highest total</small><strong id="max"></strong></div></div>
+<div id="track" aria-hidden="true"><div id="range"></div><div id="marker"></div></div>
+<div class="railKey"><span>Visible range</span><span id="capLabel"></span></div>
+</div>
+</section>
+<p id="context"></p>
+<div class="grid">
+<section class="card">
+<div class="row"><h2>Try a resolution</h2><button id="clear">Clear choices</button></div>
+<p id="instructions"></p>
+<div id="lines"></div>
+</section>
+<section class="card">
+<h2>What would decide it?</h2>
+<p>Each example uses the fewest additional choices needed to settle that outcome. All other lines can go either way.</p>
+<div id="examples"></div>
+</section>
+</div>
+</div>
+<details><summary>How to read these results</summary>
+<p>The first two examples use the same November bill at different cutoffs. Four disputes adds a separate set of synthetic storage, credit and ownership records. The scope and budget reset to example values when you change scenarios. Changing teams also resets the cap.</p>
+<p>Each independent line takes one of its highest visible revision values. A charge moved out of the selected month or team contributes zero. Credits have negative values. Equal amounts can leave the total unchanged while ownership stays disputed.</p>
+<p>Only the lowest and highest totals are guaranteed to be attainable. Intermediate values may be impossible. The examples show one shortest route to each outcome. Other routes can exist. A later revision can introduce an entirely new value.</p>
+<p>These calculations use integer millionths of a dollar. A bill equal to the cap is within budget. Choosing a version only changes this view. The source ledger remains untouched.</p>
+</details>
+<footer>Runs offline · All examples use records available at noon UTC on the selected date.</footer>
+</main>
+<script type="application/json" id="frames">BUDGET_DATA</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const frames = JSON.parse(el('frames').textContent, (key,v) =>
+    key.endsWith('_micro_usd') && v !== null ? BigInt(v) : v)
+const scenario = el('scenario'), team = el('team'), cap = el('cap')
+const selected = new Map()
+let scope
+
+function money(n) {
+    const a = n < 0n ? -n : n
+    const fraction = String(a % 1000000n).padStart(6,'0').replace(/0+$/,'').padEnd(2,'0')
+    return (n < 0n ? '−$' : '$') + (a / 1000000n).toLocaleString('en-US') + '.' + fraction
+}
+function budget() {
+    const parts = /^(\d{1,13})(?:\.(\d{1,6}))?$/.exec(cap.value.trim())
+    if (!parts) return null
+    const n = BigInt(parts[1] + (parts[2] || '').padEnd(6,'0'))
+    return n <= 9223372036854775807n ? n : null
+}
+function make(tag, text, cls) {
+    const node = document.createElement(tag)
+    if (text) node.textContent = text
+    if (cls) node.className = cls
+    return node
+}
+function describe(v) {
+    const value = v.amount_usd.replace(/^-/, '−$')
+    const label = (value.startsWith('−') ? value : '$'+value) + ' · ' + v.team + ' · ' + v.month
+    return label + (v.in_scope ? '' : ' · counts as $0')
+}
+function drawLines() {
+    el('lines').replaceChildren()
+    el('clear').disabled = !selected.size
+    el('instructions').textContent = scope.disputed_lines.length ?
+        'Leave a line open to keep all of its versions in play. Changes here stay hypothetical.' :
+        'There are no disputed lines in this scope. Change the budget or switch examples.'
+    for (const [i,line] of scope.disputed_lines.entries()) {
+        const group = make('div','','option')
+        const label = make('label',line.id.split('|').join(' / ')+' · revision '+line.revision)
+        const picker = make('select')
+        picker.id = 'line-'+i
+        label.htmlFor = picker.id
+        picker.add(new Option('Leave open',''))
+        for (const [j,v] of line.options.entries()) picker.add(new Option(describe(v),String(j)))
+        picker.value = selected.has(line.id) ? String(selected.get(line.id)) : ''
+        picker.onchange = () => {
+            if (picker.value === '') selected.delete(line.id)
+            else selected.set(line.id,Number(picker.value))
+            el('clear').disabled = !selected.size
+            refresh()
+        }
+        const help = line.spread_micro_usd === 0n ? 'Both versions have the same cost here.' :
+            'Difference in this scope · '+money(line.spread_micro_usd)
+        group.append(label,picker,make('p',help))
+        el('lines').append(group)
+    }
+}
+function example(over,bound,limit,open) {
+    const section = make('div','','path')
+    const chosen = []
+    for (const line of open) {
+        if ((bound > limit) === over || line.spread_micro_usd === 0n) break
+        const index = over ? line.high_index : line.low_index
+        chosen.push([line,index])
+        bound += over ? line.spread_micro_usd : -line.spread_micro_usd
+    }
+    const possible = (bound > limit) === over
+    const title = over ? 'Over budget' : 'Within budget'
+    const count = chosen.length
+    section.append(make('h3',title + (possible && count ? ' · '+count+(count===1?' choice':' choices') : '')))
+    if (!possible) {
+        section.append(make('p','No combination of the remaining versions gives this result.'))
+    } else if (!count) {
+        section.append(make('p','Already certain for the current scenario.'))
+    } else {
+        section.append(make('p',(over?'The total would be at least ':'The total would be at most ')+money(bound)+'.'))
+        const list = make('ul')
+        for (const [line,index] of chosen) {
+            list.append(make('li',line.id.split('|')[2]+' · '+describe(line.options[index])))
+        }
+        const button = make('button',over?'Try over budget':'Try within budget')
+        button.onclick = () => {
+            for (const [line,index] of chosen) selected.set(line.id,index)
+            drawLines()
+            refresh()
+            el('clear').focus()
+        }
+        section.append(list,button)
+    }
+    el('examples').append(section)
+}
+function refresh() {
+    const limit = budget()
+    el('invalid').hidden = limit !== null
+    el('result').hidden = limit === null
+    cap.setAttribute('aria-invalid', String(limit === null))
+    if (limit === null) return
+    let low = scope.known_subtotal_micro_usd, high = low
+    const open = []
+    for (const line of scope.disputed_lines) {
+        if (selected.has(line.id)) {
+            const contribution = line.options[selected.get(line.id)].contribution_micro_usd
+            low += contribution
+            high += contribution
+        } else {
+            open.push(line)
+            low += line.options[line.low_index].contribution_micro_usd
+            high += line.options[line.high_index].contribution_micro_usd
+        }
+    }
+    const status = high<=limit ? 'within' : low>limit ? 'over' : 'depends'
+    const strings = {
+        within:['Within budget',high===limit?'At the cap or below':money(limit-high)+' to spare',
+            high===limit?'The highest total equals the budget.':'Even at the highest total, this amount remains available.'],
+        over:['Over budget',money(low-limit)+' over at minimum','Even the lowest total exceeds the budget.'],
+        depends:['Depends on resolution','The range crosses the cap',
+            (low===limit?'The lowest total equals the cap.':'The lowest total is '+money(limit-low)+' below the cap.')+' The highest is '+money(high-limit)+' over.']
+    }
+    const [name,heading,note] = strings[status]
+    el('outcome').dataset.state = status
+    el('outcome').textContent = name
+    el('title').textContent = heading
+    el('detail').textContent = note
+    el('min').textContent = money(low)
+    el('max').textContent = money(high)
+    el('capLabel').textContent = 'Cap '+money(limit)
+    const first = low<limit ? low : limit
+    const last = high>limit ? high : limit
+    const pos = v => last===first ? 50 : 4+Number((v-first)*9200n/(last-first))/100
+    el('range').style.left = pos(low)+'%'
+    el('range').style.width = (pos(high)-pos(low))+'%'
+    el('marker').style.left = pos(limit)+'%'
+    const official = scope.month_bill_micro_usd
+    el('context').textContent = (official===null ? 'November bill still open' : 'November bill confirmed at '+money(official))+
+        ' · Known subtotal in this scope '+money(scope.known_subtotal_micro_usd)+
+        ' · '+selected.size+' of '+scope.disputed_lines.length+' disputed lines set in this scenario'
+    el('examples').replaceChildren()
+    example(true,low,limit,open)
+    example(false,high,limit,open)
+}
+function loadScope() {
+    scope = frames[scenario.value].find(s=>(s.team||'')===team.value)
+    const caps = {ml:'240',data:'100',platform:'1600',analytics:'400'}
+    cap.value = caps[scope.team] || (scenario.value==='stress'?'2360':'2280')
+    selected.clear()
+    drawLines()
+    refresh()
+}
+function loadExample() {
+    team.replaceChildren()
+    for (const s of frames[scenario.value]) {
+        team.add(new Option(s.team ? (s.team==='ml'?'ML':s.team[0].toUpperCase()+s.team.slice(1)) : 'All teams',s.team||''))
+    }
+    loadScope()
+}
+scenario.onchange = loadExample
+team.onchange = loadScope
+cap.oninput = refresh
+el('clear').onclick = () => {selected.clear();drawLines();refresh()}
+el('reset').onclick = loadExample
+loadExample()
+</script>
+</body>
+</html>

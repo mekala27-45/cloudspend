@@ -1,0 +1,7 @@
+provider,account,line_id,revision,observed_at,billing_month,service,team,category,currency,amount
+aws,aws-prod,storage-060,1,2026-12-09T08:00:00Z,2026-11,s3,data,usage,USD,100.00
+aws,aws-prod,storage-060,1,2026-12-09T09:00:00Z,2026-12,s3,data,usage,USD,100.00
+gcp,gcp-data,credit-070,1,2026-12-09T10:00:00Z,2026-11,bigquery,data,credit,USD,-80.00
+gcp,gcp-data,credit-070,1,2026-12-09T11:00:00Z,2026-11,bigquery,data,credit,USD,-20.00
+azure,az-core,cache-080,1,2026-12-09T12:00:00Z,2026-11,cache,platform,usage,USD,60.00
+azure,az-core,cache-080,1,2026-12-09T13:00:00Z,2026-11,cache,ml,usage,USD,60.00
