@@ -1,0 +1,13 @@
+provider,account,line_id,revision,observed_at,billing_month,service,team,category,currency,amount
+aws,aws-prod,ec2-001,1,2026-12-01T12:00:00Z,2026-11,ec2,platform,usage,USD,1000.00
+aws,aws-prod,ec2-001,1,2026-12-01T12:00:00Z,2026-11,ec2,platform,usage,USD,1000.00
+azure,az-core,aks-010,2,2026-12-02T08:00:00Z,2026-11,aks,platform,usage,USD,550.25
+azure,az-core,aks-010,1,2026-12-02T14:00:00Z,2026-11,aks,platform,usage,USD,600.00
+gcp,gcp-data,bq-020,1,2026-12-01T18:00:00Z,2026-11,bigquery,data,usage,USD,400.00
+aws,aws-prod,egress-030,1,2026-12-05T09:30:00Z,2026-11,data-transfer,data,usage,USD,125.50
+gcp,gcp-data,edp-credit-040,1,2026-12-06T11:00:00Z,2026-11,bigquery,data,credit,USD,-80.125
+aws,aws-prod,ec2-001,2,2026-12-06T15:00:00Z,2026-11,ec2,platform,usage,USD,1045.75
+gcp,gcp-data,bq-020,2,2026-12-07T10:00:00Z,2026-11,bigquery,analytics,usage,USD,400.00
+azure,az-core,nat-050,1,2026-12-02T09:00:00Z,2026-11,nat-gateway,ml,usage,USD,210.00
+azure,az-core,nat-050,2,2026-12-10T09:00:00Z,2026-11,nat-gateway,ml,usage,USD,230.00
+azure,az-core,nat-050,2,2026-12-10T10:00:00Z,2026-11,nat-gateway,ml,usage,USD,245.00

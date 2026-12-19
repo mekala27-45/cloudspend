@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudSpend | November close</title>
+<meta name="description" content="Replay one cloud bill across four reporting dates. Trace a charge, a credit and a disputed revision to their source records.">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./snapshots.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap nav"><div class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#143d35"/><path stroke="#b1f291" stroke-width="3" d="M7 22h7m-7-6h12M7 10h18"/><path d="M19 22l2 2 5-6" stroke="white" stroke-width="2"/></svg>CloudSpend</div><div class="links"><span>Synthetic data</span><a href="https://github.com/mekala27-45/cloudspend">Source code ↗</a></div></div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><div class="marker">November 2026 &nbsp; / &nbsp; Cloud billing</div>
+      <h1>What changed after close?</h1>
+      <p>Compare the December 3 close with what came in later.</p></div>
+    <div class="chooser"><span class="marker">Compare through · UTC</span>
+      <div class="switch" id="dates" role="group" aria-label="Comparison cutoff"></div></div>
+  </section>
+  <section class="summary" aria-label="Billing comparison" aria-live="polite">
+    <div class="hero"><div id="status"></div><div class="measure" id="net"></div><p id="explanation"></p></div>
+    <div class="ledger">
+      <div><span>At close · Dec 3</span><b id="close"></b></div>
+      <div><span id="afterLabel"></span><b id="after"></b></div>
+      <div><span>Disputed lines</span><strong id="disputed"></strong></div>
+    </div>
+  </section>
+  <section class="workspace">
+    <article class="card">
+      <div class="chartHeader"><div><h2 id="chartTitle">Changes by line</h2><p id="hint">Select a row to see its history.</p></div>
+        <div class="switch" role="group" aria-label="Breakdown"><button id="lineMode" aria-pressed="true">Lines</button><button id="teamMode" aria-pressed="false">Teams</button></div>
+      </div>
+      <div id="rows"></div>
+      <div id="note"></div>
+    </article>
+    <aside class="card evidence"><div class="marker" id="kind">Revision history</div><h2 id="selected"></h2><div id="details"></div></aside>
+  </section>
+  <footer><span>USD · Amounts retain up to six decimal places.</span><a download href="./example.csv">Download source CSV ↓</a></footer>
+</main>
+</body>
+</html>

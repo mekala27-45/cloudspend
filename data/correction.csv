@@ -1,0 +1,2 @@
+provider,account,line_id,revision,observed_at,billing_month,service,team,category,currency,amount
+azure,az-core,nat-050,3,2026-12-12T09:00:00Z,2026-11,nat-gateway,ml,usage,USD,238.25
