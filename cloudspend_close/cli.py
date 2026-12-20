@@ -9,7 +9,8 @@ import csv
 from contextlib import closing
 from pathlib import Path
 
-from .pipeline import CloseLedger
+from .budget import analyze
+from .pipeline import CloseLedger, parse_micro_usd
 
 
 def main() -> int:
@@ -34,6 +35,13 @@ def main() -> int:
     p_diff.add_argument("--to-as-of", required=True)
     p_diff.add_argument("--billing-month", default=None)
 
+    p_cap = sub.add_parser("budget", help="Compare a cap with the visible disputed alternatives.")
+    p_cap.add_argument("--db", required=True)
+    p_cap.add_argument("--as-of", required=True)
+    p_cap.add_argument("--billing-month", required=True)
+    p_cap.add_argument("--cap", required=True, help="Inclusive USD limit, up to six decimals")
+    p_cap.add_argument("--team")
+
     args = parser.parse_args()
     if args.cmd != "ingest" and not Path(args.db).is_file():
         parser.error("No ledger found. Import the CSV first.")
@@ -43,6 +51,9 @@ def main() -> int:
                 out = ledger.ingest_csv(args.csv)
             elif args.cmd == "snapshot":
                 out = ledger.snapshot(args.as_of, billing_month=args.billing_month)
+            elif args.cmd == "budget":
+                current = ledger.snapshot(args.as_of, billing_month=args.billing_month)
+                out = analyze(current, parse_micro_usd(args.cap), team=args.team)
             else:
                 out = ledger.explain_delta(
                     args.from_as_of, args.to_as_of, billing_month=args.billing_month
